@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>纳西妲 · 小吉祥草王</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <!-- 粒子动画背景 -->
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="wrapper">
+        <!-- 导航栏 -->
+        <nav class="topnav">
+            <a href="index.html" class="active" data-i18n="nav.home">Home</a>
+            <a href="friends.html" data-i18n="nav.friends">Friends</a>
+            <a href="search.html" data-i18n="nav.search">Search</a>
+            <a href="settings.html" data-i18n="nav.settings">Settings</a>
+            <a href="index.html" data-i18n="nav.logout">Logout</a>
+        </nav>
+
+        <!-- 个人信息区 -->
+        <section class="personal-info">
+            <div class="personal-info-col-left">
+                <div class="avatar-wrapper">
+                    <img src="Nahida.jpg" alt="纳西妲头像" />
+                </div>
+            </div>
+            <div class="personal-info-col-right">
+                <h2><span>Nahida (Lesser Lord Kusanali)</span></h2>
+                <hr />
+                <div class="personal-info-item">
+                    <div class="personal-info-item-label">Birthday</div>
+                    <div class="personal-info-item-value">October 27, 1500</div>
+                </div>
+                <div class="personal-info-item">
+                    <div class="personal-info-item-label">City</div>
+                    <div class="personal-info-item-value">Sumeru</div>
+                </div>
+                <div class="personal-info-item">
+                    <div class="personal-info-item-label">University</div>
+                    <div class="personal-info-item-value">University of Sumeru</div>
+                </div>
+                <div class="personal-info-item">
+                    <div class="personal-info-item-label">My friends</div>
+                    <div class="personal-info-item-value">Traveller, Nilou, Dehya</div>
+                </div>
+                <div class="personal-info-item">
+                    <div class="personal-info-item-label">My relatives</div>
+                    <div class="personal-info-item-value">The Greater Lord Rukkhadevata</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 帖子卡片区 -->
+        <section class="post-container">
+            <article class="post">
+                <div class="post-header">
+                    <span>Introduction #1</span>
+                </div>
+                <div class="post-content">
+                    Nahida is a fictional character in the video game "Genshin Impact" developed by MiHoYo. She is the Dendro Archon and the God of Wisdom, governing the nation of Sumeru.
+                </div>
+            </article>
+            <article class="post">
+                <div class="post-header">
+                    <span>Introduction #2</span>
+                </div>
+                <div class="post-content">
+                    The character design refers to Persian mythology, and the character name comes from the modern Persian pronunciation of Anahita, the Persian goddess of fertility, healing and wisdom.
+                </div>
+            </article>
+            <article class="post">
+                <div class="post-header">
+                    <span>Introduction #3</span>
+                </div>
+                <div class="post-content">
+                    After the fall of The Greater Lord Rukkhadevata, the sages who led the Akademiya found the successor "Lesser Lord Kusanali" — Nahida. She possesses divine power but lacks her predecessor's wisdom to solve the World Tree's crisis, and is thus underestimated by the wisdom-seeking sages.
+                </div>
+            </article>
+        </section>
+    </div>
+
+    <!-- 粒子动画脚本 -->
+    <script src="particles.js"></script>
+    <script src="settings-engine.js"></script>
+</body>
+</html>

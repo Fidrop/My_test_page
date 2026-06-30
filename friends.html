@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Friends · 原神角色集</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="friends-page">
+    <!-- 粒子动画背景 -->
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="wrapper">
+        <!-- 导航栏 -->
+        <nav class="topnav">
+            <a href="index.html" data-i18n="nav.home">Home</a>
+            <a href="friends.html" class="active" data-i18n="nav.friends">Friends</a>
+            <a href="search.html" data-i18n="nav.search">Search</a>
+            <a href="settings.html" data-i18n="nav.settings">Settings</a>
+            <a href="index.html" data-i18n="nav.logout">Logout</a>
+        </nav>
+
+        <!-- 页面标题 -->
+        <header class="friends-header">
+            <h1 class="friends-title">✦ Nahida's Friends ✦</h1>
+            <p class="friends-subtitle">角色的羁绊，如同须弥的雨林般延绵交织</p>
+        </header>
+
+        <!-- 元素过滤器 -->
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="dendro">🌿 Dendro</button>
+            <button class="filter-btn" data-filter="hydro">💧 Hydro</button>
+            <button class="filter-btn" data-filter="pyro">🔥 Pyro</button>
+            <button class="filter-btn" data-filter="cryo">❄️ Cryo</button>
+            <button class="filter-btn" data-filter="electro">⚡ Electro</button>
+            <button class="filter-btn" data-filter="anemo">🍃 Anemo</button>
+            <button class="filter-btn" data-filter="geo">🪨 Geo</button>
+        </div>
+
+        <!-- 瀑布流角色卡片 - JS 动态渲染 -->
+        <div class="masonry" id="friends-grid"></div>
+    </div>
+
+    <script src="particles.js"></script>
+    <script src="settings-engine.js"></script>
+    <script>
+        // ============================================
+        // 角色数据
+        // ============================================
+        const characters = [
+            // -- 须弥 --
+            { name: 'Tighnari', id: 'tighnari', initial: 'T', title: 'Vigilant Forest Watcher', element: 'dendro', region: 'Sumeru', elementIcon: '🌿', gradient: ['#1a5c3a', '#7dcea0'],
+              desc: 'A renowned Avidya Forest Watcher and a knowledgeable botanist. He always prioritizes the well-being of the forest and its inhabitants.' },
+            { name: 'Nilou', id: 'nilou', initial: 'N', title: 'Dance of Lotuslight', element: 'hydro', region: 'Sumeru', elementIcon: '💧', gradient: ['#1a4a6b', '#5bc0eb'],
+              desc: 'A graceful dancer under the Zubayr Theatre. Her performances are as enchanting as the lotus flowers blooming under the moonlight.' },
+            { name: 'Dehya', id: 'dehya', initial: 'D', title: 'The Flame Mane', element: 'pyro', region: 'Sumeru', elementIcon: '🔥', gradient: ['#6b1a1a', '#e85d5d'],
+              desc: 'A fierce and loyal mercenary from the Eremites. Despite her tough exterior, she has a heart of gold and protects those in need.' },
+            { name: 'Alhaitham', id: 'alhaitham', initial: 'A', title: 'Adjutant of the Akademiya', element: 'dendro', region: 'Sumeru', elementIcon: '🌿', gradient: ['#0d4f2b', '#a8e6cf'],
+              desc: 'The current Grand Scribe of the Sumeru Akademiya. A man of reason and logic, he possesses unparalleled intelligence and insight.' },
+            { name: 'Cyno', id: 'cyno', initial: 'C', title: 'General Mahamatra', element: 'electro', region: 'Sumeru', elementIcon: '⚡', gradient: ['#2d1a4a', '#b07cd8'],
+              desc: 'The stern and just General Mahamatra of the Akademiya. He is also known for his questionable sense of humor and love for TCG.' },
+            { name: 'Wanderer', id: 'wanderer', initial: 'W', title: 'Eversion of the World', element: 'anemo', region: 'Sumeru', elementIcon: '🍃', gradient: ['#1a3d3d', '#6bc5c5'],
+              desc: 'A wandering soul who once bore the name Scaramouche. Having shed his past, he now drifts through the world seeking meaning.' },
+            // -- 蒙德 --
+            { name: 'Venti', id: 'venti', initial: 'V', title: 'God of Freedom / Bard', element: 'anemo', region: 'Mondstadt', elementIcon: '🍃', gradient: ['#1a3d2b', '#6bc5a0'],
+              desc: 'The Anemo Archon, also known as Barbatos. He wanders Mondstadt as a carefree bard, playing his lyre and drinking dandelion wine.' },
+            { name: 'Jean', id: 'jean', initial: 'J', title: 'Acting Grand Master', element: 'cryo', region: 'Mondstadt', elementIcon: '❄️', gradient: ['#1a2a4a', '#8cb4e8'],
+              desc: 'The Acting Grand Master of the Knights of Favonius. She is dedicated, hardworking, and deeply committed to protecting Mondstadt.' },
+            { name: 'Diluc', id: 'diluc', initial: 'D', title: 'Darknight Hero', element: 'pyro', region: 'Mondstadt', elementIcon: '🔥', gradient: ['#5c1a1a', '#e8a060'],
+              desc: 'The wealthy owner of the Dawn Winery. By night, he fights as a vigilante, protecting Mondstadt from the shadows as the Darknight Hero.' },
+            { name: 'Kaeya', id: 'kaeya', initial: 'K', title: 'Cavalry Captain', element: 'cryo', region: 'Mondstadt', elementIcon: '❄️', gradient: ['#2a1a4a', '#a08ce8'],
+              desc: 'The Cavalry Captain of the Knights of Favonius. A charismatic and mysterious figure with a sharp wit and a hidden past.' },
+            // -- 璃月 --
+            { name: 'Zhongli', id: 'zhongli', initial: 'Z', title: 'God of Contracts', element: 'geo', region: 'Liyue', elementIcon: '🪨', gradient: ['#3a2a1a', '#d4a854'],
+              desc: 'The Geo Archon, also known as Rex Lapis. Having retired from ruling Liyue, he now works as a consultant at the Wangsheng Funeral Parlor.' },
+            { name: 'Xiangling', id: 'xiangling', initial: 'X', title: 'Culinary Prodigy', element: 'pyro', region: 'Liyue', elementIcon: '🔥', gradient: ['#6b2a1a', '#e8855d'],
+              desc: 'The Head Chef of the Wanmin Restaurant. Her passion for cooking and exploration of unique ingredients knows no bounds.' },
+            { name: 'Xingqiu', id: 'xingqiu', initial: 'X', title: 'Juvenile Galant', element: 'hydro', region: 'Liyue', elementIcon: '💧', gradient: ['#1a3a5a', '#5b8ceb'],
+              desc: 'A young man from the Feiyun Commerce Guild. Though a merchant by birth, he is a chivalrous martial artist and an avid reader.' },
+            { name: 'Xiao', id: 'xiao', initial: 'X', title: 'Vigilant Yaksha', element: 'anemo', region: 'Liyue', elementIcon: '🍃', gradient: ['#1a2a3a', '#5b9ec8'],
+              desc: 'A Yaksha who has fought against demons for millennia. He keeps his distance from humans but protects Liyue from evil spirits.' },
+            { name: 'Ningguang', id: 'ningguang', initial: 'N', title: 'Tianquan of the Qixing', element: 'geo', region: 'Liyue', elementIcon: '🪨', gradient: ['#2a3a1a', '#8cb45b'],
+              desc: 'The Tianquan of the Liyue Qixing. A wealthy and shrewd businesswoman who governs Liyue\'s commerce from her floating Jade Chamber.' },
+            { name: 'Baizhu', id: 'baizhu', initial: 'B', title: 'Dr. Baizhu', element: 'dendro', region: 'Liyue', elementIcon: '🌿', gradient: ['#1a4a2a', '#6bcc8a'],
+              desc: 'The owner of Bubu Pharmacy in Liyue. Despite his frail health, he is a brilliant doctor who treats all patients with care and compassion.' },
+            // -- 稻妻 --
+            { name: 'Raiden Shogun', id: 'raiden', initial: 'R', title: 'God of Eternity', element: 'electro', region: 'Inazuma', elementIcon: '⚡', gradient: ['#2a1a3a', '#8b5ce0'],
+              desc: 'The Electro Archon and ruler of Inazuma. She pursues the ideal of eternity, governing her nation with an unwavering iron will.' },
+            { name: 'Ayaka', id: 'ayaka', initial: 'A', title: 'Frostflake Heron', element: 'cryo', region: 'Inazuma', elementIcon: '❄️', gradient: ['#2a1a2a', '#d48cb4'],
+              desc: 'The eldest daughter of the Kamisato Clan. She is elegant, graceful, and carries herself with the dignity befitting the Shirasagi Himegimi.' },
+            { name: 'Yoimiya', id: 'yoimiya', initial: 'Y', title: 'Queen of Summer Festivals', element: 'pyro', region: 'Inazuma', elementIcon: '🔥', gradient: ['#5c1a1a', '#e85d3a'],
+              desc: 'The owner of the Naganohara Fireworks shop. Her vibrant personality and spectacular fireworks bring joy to the people of Inazuma.' },
+            // -- 枫丹 --
+            { name: 'Furina', id: 'furina', initial: 'F', title: 'God of Justice', element: 'hydro', region: 'Fontaine', elementIcon: '💧', gradient: ['#1a2a5a', '#5b8cf0'],
+              desc: 'The Hydro Archon and flamboyant ruler of Fontaine. She is a dramatic and passionate performer who loves the spotlight.' }
+        ];
+
+        // ============================================
+        // 渲染函数 - 从数据生成卡片 HTML
+        // ============================================
+        function renderCards() {
+            const grid = document.getElementById('friends-grid');
+            grid.innerHTML = characters.map(c => `
+                <div class="masonry-card" data-element="${c.element}">
+                    <div class="card-avatar">
+                        <img src="characters/${c.id}.webp" alt="${c.name}" loading="lazy" />
+                        <span class="card-element-icon">${c.elementIcon}</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-name">${c.name}</h3>
+                        <span class="card-title">${c.title}</span>
+                        <div class="card-tags">
+                            <span class="tag tag-${c.element}">${c.element.charAt(0).toUpperCase() + c.element.slice(1)}</span>
+                            <span class="tag tag-${c.region.toLowerCase()}">${c.region}</span>
+                        </div>
+                        <p class="card-desc">${c.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============================================
+        // 初始化 - 渲染卡片并绑定交互
+        // ============================================
+        renderCards();
+
+        // 重新获取卡片引用
+        const cards = document.querySelectorAll('.masonry-card');
+
+        // --- 元素过滤器 ---
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const filter = btn.dataset.filter;
+                cards.forEach(card => {
+                    if (filter === 'all' || card.dataset.element === filter) {
+                        card.style.display = 'block';
+                        requestAnimationFrame(() => card.style.opacity = '1');
+                    } else {
+                        card.style.opacity = '0';
+                        setTimeout(() => card.style.display = 'none', 300);
+                    }
+                });
+                const grid = document.getElementById('friends-grid');
+                grid.style.animation = 'none';
+                requestAnimationFrame(() => grid.style.animation = 'fadeInUp 0.6s ease-out');
+            });
+        });
+
+        // --- 滚动交错动画 ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const idx = Array.from(cards).indexOf(entry.target);
+                    entry.target.style.transitionDelay = `${idx * 60}ms`;
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        cards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+
+        // --- 鼠标悬停 3D 效果 ---
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.transform =
+                    `translateY(-8px) perspective(800px) rotateX(${(y - rect.height / 2) / 20}deg) rotateY(${(rect.width / 2 - x) / 20}deg)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0) perspective(800px) rotateX(0deg) rotateY(0deg)';
+            });
+        });
+    </script>
+</body>
+
+</html>
